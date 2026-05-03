@@ -6,7 +6,13 @@
     value: "{{ item.value }}"
   loop:
     - { name: alias.st,     value: "status" }
-    - { name: alias.branch, value: "branch" }
+    - { name: alias.br, value: "branch" }
     - { name: alias.pullo,  value: "pull origin" }
     - { name: alias.pusho,  value: "push origin" }
     - { name: alias.sync,  value: "pull --rebase" }
+- name: Configure git to use nvim as editor
+  become: false
+  ansible.builtin.git_config:
+    name: core.editor
+    scope: global
+    value: "nvim"

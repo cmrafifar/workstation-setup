@@ -27,3 +27,21 @@
       fi
 
 
+- name: Ensure vim aliases to nvim in zsh
+  become: false
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_env.HOME }}/.zshrc"
+    line: "alias vim='nvim'"
+    create: yes
+    state: present
+
+
+- name: Ensure vim aliases to nvim in bash
+  become: false
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_env.HOME }}/.bashrc"
+    line: "alias vim='nvim'"
+    create: yes
+    state: present
+
+

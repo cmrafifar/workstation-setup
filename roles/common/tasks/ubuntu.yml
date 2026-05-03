@@ -5,5 +5,8 @@
     name:
       - jq
       - meld
+      - neovim
     state: present
     update_cache: true
+
+

@@ -5,4 +5,7 @@
     name:
       - jq
       - meld
+      - neovim
     state: present
+
+
