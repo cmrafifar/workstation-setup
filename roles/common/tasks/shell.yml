@@ -1,6 +1,6 @@
-- name: Add clipboard aliases to zsh
+- name: Add clipboard aliases to shell configs
   ansible.builtin.blockinfile:
-    path: "{{ ansible_env.HOME }}/.zshrc"
+    path: "{{ ansible_env.HOME }}/{{ item }}"
     create: true
     marker: "# {mark} ANSIBLE MANAGED: clipboard"
     block: |
@@ -11,37 +11,31 @@
         alias pbcopy='xclip -selection clipboard'
         alias pbpaste='xclip -selection clipboard -o'
       fi
+  loop:
+    - .zshrc
+    - .bashrc
 
-- name: Add clipboard aliases to bash
+- name: Add open alias to shell configs
   ansible.builtin.blockinfile:
-    path: "{{ ansible_env.HOME }}/.bashrc"
+    path: "{{ ansible_env.HOME }}/{{ item }}"
     create: true
-    marker: "# {mark} ANSIBLE MANAGED: clipboard"
+    marker: "# {mark} ANSIBLE MANAGED: open command"
     block: |
-      if command -v wl-copy >/dev/null 2>&1; then
-        alias pbcopy='wl-copy'
-        alias pbpaste='wl-paste'
-      elif command -v xclip >/dev/null 2>&1; then
-        alias pbcopy='xclip -selection clipboard'
-        alias pbpaste='xclip -selection clipboard -o'
+      if ! command -v open >/dev/null 2>&1 && command -v xdg-open >/dev/null 2>&1; then
+        alias open='xdg-open > /dev/null 2>&1 &'
       fi
+  loop:
+    - .zshrc
+    - .bashrc
 
-
-- name: Ensure vim aliases to nvim in zsh
-  become: false
-  ansible.builtin.lineinfile:
-    path: "{{ ansible_env.HOME }}/.zshrc"
-    line: "alias vim='nvim'"
-    create: yes
-    state: present
-
-
-- name: Ensure vim aliases to nvim in bash
-  become: false
-  ansible.builtin.lineinfile:
-    path: "{{ ansible_env.HOME }}/.bashrc"
-    line: "alias vim='nvim'"
-    create: yes
-    state: present
-
+- name: Add editor aliases to shell configs
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_env.HOME }}/{{ item }}"
+    create: true
+    marker: "# {mark} ANSIBLE MANAGED: editor"
+    block: |
+      alias vim='nvim'
+  loop:
+    - .zshrc
+    - .bashrc
 
