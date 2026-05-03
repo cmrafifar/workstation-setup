@@ -1,0 +1,12 @@
+---
+- name: Git aliases
+  community.general.git_config:
+    name: "{{ item.name }}"
+    scope: global
+    value: "{{ item.value }}"
+  loop:
+    - { name: alias.st,     value: "status" }
+    - { name: alias.branch, value: "branch" }
+    - { name: alias.pullo,  value: "pull origin" }
+    - { name: alias.pusho,  value: "push origin" }
+    - { name: alias.sync,  value: "pull --rebase" }

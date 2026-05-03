@@ -1,0 +1,9 @@
+---
+- name: Install packages on Ubuntu
+  become: true
+  ansible.builtin.apt:
+    name:
+      - jq
+      - meld
+    state: present
+    update_cache: true

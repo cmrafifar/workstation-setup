@@ -1,0 +1,41 @@
+- name: Add command to list GNOME keyboard shortcuts
+  tags: gnome_shortcuts
+  become: true
+  ansible.builtin.copy:
+    dest: /usr/local/bin/cam.gnome.list_keyboard_shortcuts
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
+
+      gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings
+
+- name: Register custom shortcuts list
+  become: false
+  ansible.builtin.command: >
+    gsettings set org.gnome.settings-daemon.plugins.media-keys
+    custom-keybindings "['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/']"
+
+- name: Set Guake shortcut name
+  become: false
+  ansible.builtin.command: >
+    gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/
+    name 'Guake Toggle'
+
+- name: Set Guake shortcut command
+  become: false
+  ansible.builtin.command: >
+    gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/
+    command 'guake -t'
+
+- name: Set Guake shortcut keybinding
+  become: false
+  ansible.builtin.command: >
+    gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/
+    binding '<Control>grave'
+
+

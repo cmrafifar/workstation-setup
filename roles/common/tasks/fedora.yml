@@ -1,0 +1,8 @@
+---
+- name: Install packages on Fedora
+  become: true
+  ansible.builtin.dnf:
+    name:
+      - jq
+      - meld
+    state: present

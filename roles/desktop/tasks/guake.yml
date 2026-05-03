@@ -1,0 +1,22 @@
+- name: Install Guake
+  become: true
+  ansible.builtin.dnf:
+    name: guake
+    state: present
+
+- name: Ensure autostart directory exists
+  become: false
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/autostart"
+    state: directory
+    mode: "0755"
+
+- name: Enable Guake autostart
+  become: false
+  ansible.builtin.copy:
+    src: /usr/share/applications/guake.desktop
+    dest: "{{ ansible_env.HOME }}/.config/autostart/guake.desktop"
+    remote_src: true
+    mode: "0644"
+
+

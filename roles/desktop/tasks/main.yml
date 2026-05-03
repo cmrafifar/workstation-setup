@@ -1,0 +1,7 @@
+---
+- import_tasks: gnome.yml
+- import_tasks: guake.yml
+- import_tasks: shortcuts.yml
+
+
+

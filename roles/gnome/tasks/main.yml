@@ -1,0 +1,5 @@
+---
+- name: Swap Left Ctrl and Left Win in GNOME
+  ansible.builtin.command:
+    cmd: gsettings set org.gnome.desktop.input-sources xkb-options "['ctrl:swap_lwin_lctl']"
+  changed_when: false

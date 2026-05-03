@@ -1,0 +1,9 @@
+- name: Install GNOME tools
+  become: true
+  ansible.builtin.dnf:
+    name:
+      - gnome-tweaks
+      - gnome-extensions-app
+    state: present
+
+

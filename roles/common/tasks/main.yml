@@ -1,0 +1,14 @@
+---
+- import_tasks: git.yml
+- import_tasks: shell.yml
+
+
+- name: Include Fedora tasks
+  ansible.builtin.include_tasks: fedora.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Include Ubuntu tasks
+  ansible.builtin.include_tasks: ubuntu.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+

@@ -1,0 +1,9 @@
+---
+- name: Configure workstation
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  roles:
+    - common
+    - gnome
