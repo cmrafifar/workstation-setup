@@ -2,6 +2,6 @@
 - import_tasks: gnome.yml
 - import_tasks: guake.yml
 - import_tasks: shortcuts.yml
-
+- import_tasks: media_tools.yml
 
 

@@ -1,0 +1,9 @@
+- name: Install image editing suite
+  ansible.builtin.package:
+    name:
+      - krita
+      - pinta
+      - darktable
+    state: present
+  become: true
+

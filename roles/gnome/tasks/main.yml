@@ -3,3 +3,9 @@
   ansible.builtin.command:
     cmd: gsettings set org.gnome.desktop.input-sources xkb-options "['ctrl:swap_lwin_lctl']"
   changed_when: false
+
+- name: Make alt/cmd + spacebar (ctrl + spacebar as computer sees it) to be Super key. Activities overview.
+  ansible.builtin.command:
+    cmd: gsettings set org.gnome.shell.keybindings toggle-overview "['<Control>space']"
+    cmd: gsettings set org.gnome.mutter overlay-key ''
+
