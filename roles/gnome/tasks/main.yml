@@ -1,11 +1,27 @@
 ---
-- name: Swap Left Ctrl and Left Win in GNOME
-  ansible.builtin.command:
-    cmd: gsettings set org.gnome.desktop.input-sources xkb-options "['ctrl:swap_lwin_lctl']"
-  changed_when: false
+- name: Map Fedora keys to Mac-like behavior
+  dconf:
+    key: "/org/gnome/desktop/input-sources/xkb-options"
+    value: "['ctrl:swap_lwin_lctl']"
 
-- name: Make alt/cmd + spacebar (ctrl + spacebar as computer sees it) to be Super key. Activities overview.
-  ansible.builtin.command:
-    cmd: gsettings set org.gnome.shell.keybindings toggle-overview "['<Control>space']"
-    cmd: gsettings set org.gnome.mutter overlay-key ''
+- name: Set toggle-overview shortcuts
+  dconf:
+    key: "/org/gnome/shell/keybindings/toggle-overview"
+    value: "['<Control>space', '<Super><Control>Up', '<Super><Control>Down']"
+
+- name: Disable the overlay key (corner key tap)
+  dconf:
+    key: "/org/gnome/mutter/overlay-key"
+    value: "''"
+
+- name: Set workspace switching shortcuts
+  dconf:
+    key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-left"
+    value: "['<Super><Control>Left']"
+
+- name: Set workspace switching shortcuts (right)
+  dconf:
+    key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-right"
+    value: "['<Super><Control>Right']"
+
 
