@@ -1,0 +1,54 @@
+---
+- name: Create the uinput group
+  ansible.builtin.group:
+    name: uinput
+    state: present
+
+- name: Add active user to uinput group
+  ansible.builtin.user:
+    name: "{{ ansible_user_id }}"
+    groups: uinput
+    append: true
+
+- name: Ensure uinput kernel module is permanently configured to load on boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/uinput.conf
+    content: "uinput\n"
+    mode: '0644'
+
+- name: Load uinput module into memory immediately
+  community.general.modprobe:
+    name: uinput
+    state: present
+
+- name: Copy official Solaar udev permission rules from repository
+  ansible.builtin.copy:
+    src: 42-logitech-unify-permissions.rules
+    dest: /etc/udev/rules.d/42-logitech-unify-permissions.rules
+    mode: '0644'
+  notify: Reload udev rules
+
+- name: Ensure user autostart directory exists
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user_id }}/.config/autostart"
+    state: directory
+    mode: '0755'
+    owner: "{{ ansible_user_id }}"
+    group: "{{ ansible_user_id }}"
+
+- name: Force Solaar to re-apply mappings upon desktop session unlock
+  ansible.builtin.copy:
+    dest: "/home/{{ ansible_user_id }}/.config/autostart/solaar.desktop"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Solaar
+      Exec=solaar --window=hide --restart-on-wake-up
+      Icon=solaar
+      Terminal=false
+      Categories=Utility;
+    mode: '0644'
+    owner: "{{ ansible_user_id }}"
+    group: "{{ ansible_user_id }}"
+
+

@@ -24,4 +24,10 @@
     key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-right"
     value: "['<Super><Control>Right']"
 
+- name: Install Solaar (Logitech device manager)
+  ansible.builtin.package:
+    name: solaar
+    state: present
+  become: true
+
 

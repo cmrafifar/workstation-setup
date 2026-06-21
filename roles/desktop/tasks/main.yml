@@ -3,5 +3,6 @@
 - import_tasks: guake.yml
 - import_tasks: shortcuts.yml
 - import_tasks: media_tools.yml
+- import_tasks: keyd.yml
 
 

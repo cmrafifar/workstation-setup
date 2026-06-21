@@ -1,0 +1,35 @@
+- name: Enable COPR repository for keyd
+  ansible.builtin.command:
+    cmd: dnf copr enable -y alternateved/keyd
+  become: true
+  args:
+    creates: /etc/yum.repos.d/copr\:alternateved\:keyd.repo
+
+- name: Install keyd
+  ansible.builtin.dnf:
+    name: keyd
+    state: present
+  become: true
+
+- name: Enable and start keyd service
+  ansible.builtin.systemd:
+    name: keyd
+    enabled: true
+    state: started
+  become: true
+
+
+
+- name: Configure keyd mouse workspace switching
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/keyd/default.conf
+    mode: "0644"
+    content: |
+      [ids]
+      *
+
+      [main]
+      mouse2 = C-M-left
+      mouse1 = C-M-right
+  notify: restart keyd
