@@ -1,4 +1,7 @@
 ---
 - name: Reload udev rules
-  ansible.builtin.command: udevadm control --reload-rules && udevadm trigger
+  ansible.builtin.command: udevadm control --reload-rules
+
+- name: Trigger udev
+  ansible.builtin.command: udevadm trigger
 
