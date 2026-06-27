@@ -5,7 +5,14 @@
   gather_facts: true
 
   roles:
-    - common
-    - gnome
-    - desktop
-    - solaar
+  - role: common
+    become: true
+
+  - role: gnome
+    become: true
+
+  - role: desktop
+
+  - role: solaar
+    become: true
+
