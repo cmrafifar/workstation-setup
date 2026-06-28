@@ -1,0 +1,9 @@
+---
+bitlocker_enabled: true
+
+bitlocker_partition: /dev/nvme0n1p3
+bitlocker_mapper: bitlkwindows
+bitlocker_mount: /mnt/windows
+bitlocker_mount_mode: rw
+bitlocker_uid: 1000
+bitlocker_gid: 1000

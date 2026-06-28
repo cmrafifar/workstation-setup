@@ -1,0 +1,51 @@
+---
+- name: Ensure cryptsetup is installed
+  become: true
+  ansible.builtin.dnf:
+    name: cryptsetup
+    state: present
+
+- name: Ensure BitLocker mount point exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ bitlocker_mount }}"
+    state: directory
+    mode: "0755"
+
+- name: Ensure BitLocker entry exists in crypttab
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/crypttab
+    regexp: "^{{ bitlocker_mapper }}\\s+"
+    line: "{{ bitlocker_mapper }} {{ bitlocker_partition }} none bitlk,nofail,timeout=60"
+    create: true
+    mode: "0644"
+
+- name: Ensure BitLocker mount exists in fstab
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: "^/dev/mapper/{{ bitlocker_mapper }}\\s+"
+    line: "/dev/mapper/{{ bitlocker_mapper }} {{ bitlocker_mount }} ntfs3 {{ bitlocker_mount_mode }},uid={{ bitlocker_uid }},gid={{ bitlocker_gid }},umask=0022,nofail,x-systemd.requires=systemd-cryptsetup@{{ bitlocker_mapper }}.service,x-systemd.after=systemd-cryptsetup@{{ bitlocker_mapper }}.service 0 0"
+    create: true
+    mode: "0644"
+
+- name: Reload systemd
+  become: true
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Unlock BitLocker partition
+  become: true
+  ansible.builtin.systemd:
+    name: "systemd-cryptsetup@{{ bitlocker_mapper }}.service"
+    state: started
+
+- name: Mount BitLocker partition
+  become: true
+  ansible.builtin.mount:
+    path: "{{ bitlocker_mount }}"
+    src: "/dev/mapper/{{ bitlocker_mapper }}"
+    fstype: ntfs3
+    opts: "{{ bitlocker_mount_mode }},uid={{ bitlocker_uid }},gid={{ bitlocker_gid }},umask=0022,nofail,x-systemd.requires=systemd-cryptsetup@{{ bitlocker_mapper }}.service,x-systemd.after=systemd-cryptsetup@{{ bitlocker_mapper }}.service"
+    state: mounted

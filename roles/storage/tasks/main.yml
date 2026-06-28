@@ -1,0 +1,3 @@
+- name: Configure BitLocker mounted partition
+  ansible.builtin.import_tasks: bitlocker.yml
+  when: bitlocker_enabled | bool

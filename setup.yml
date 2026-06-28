@@ -7,12 +7,19 @@
   roles:
   - role: common
     become: true
+    tags: common
 
   - role: gnome
     become: true
+    tags: gnome
 
   - role: desktop
+    tags: desktop
 
   - role: solaar
     become: true
+    tags: solaar
 
+  - role: storage
+    become: true
+    tags: storage
