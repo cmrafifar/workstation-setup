@@ -1,6 +1,8 @@
 ---
 - import_tasks: git.yml
 - import_tasks: shell.yml
+- import_tasks: fedora.yml
+- import_tasks: neovim.yml
 
 
 - name: Include Fedora tasks

@@ -23,3 +23,6 @@
   - role: storage
     become: true
     tags: storage
+
+  - role: shell
+    tags: shell

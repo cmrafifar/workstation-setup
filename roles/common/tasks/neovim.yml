@@ -1,0 +1,48 @@
+---
+# --- Tasks for Neovim Installation ---
+- name: Remove old stock Neovim package to avoid conflicts
+  tags: [neovim, text-editors]
+  ansible.builtin.dnf:            # CHANGED: Standard core module
+    name: neovim
+    state: absent
+
+- name: Enable the Neovim COPR repository
+  tags: [neovim, text-editors]
+  community.general.copr:         # CHANGED: Standard community module
+    host: copr.fedorainfracloud.org
+    chroot: fedora-{{ ansible_distribution_major_version }}-x86_64
+    name: agriffis/neovim-nightly
+    state: enabled
+
+- name: Install the updated Neovim package from COPR
+  tags: [neovim, text-editors]
+  ansible.builtin.dnf:            # CHANGED: Standard core module
+    name: neovim
+    state: latest
+    update_cache: true
+
+# --- Tasks for Neovim Configuration ---
+- name: Ensure Neovim configuration directory exists
+  tags: [neovim, text-editors]
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.config/nvim"
+    state: directory
+    mode: '0755'
+  become: false
+
+- name: Create or update init.lua with native package setup
+  tags: [neovim, text-editors]
+  ansible.builtin.copy:
+    dest: "{{ ansible_env.HOME }}/.config/nvim/init.lua"
+    mode: '0644'
+    content: |
+      -- Disable mouse support
+      vim.opt.mouse = ""
+
+      -- Native plugin management (Neovim 0.12+)
+      vim.pack.add({
+        'nvim-treesitter/nvim-treesitter',
+        'nvim-telescope/telescope.nvim',
+      })
+  become: false
+

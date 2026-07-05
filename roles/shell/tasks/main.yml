@@ -1,0 +1,24 @@
+- name: Create shell config directory
+  file:
+    path: "{{ ansible_env.HOME }}/.config/shell"
+    state: directory
+
+- name: Copy shell directory
+  copy:
+    src: files/shell/
+    dest: "{{ ansible_env.HOME }}/.config/shell/"
+
+- name: Source from bash
+  lineinfile:
+    path: "{{ ansible_env.HOME }}/.bashrc"
+    line: '[ -r "$HOME/.config/shell/functions.sh" ] && source "$HOME/.config/shell/functions.sh"'
+    create: true
+
+- name: Source from zsh
+  lineinfile:
+    path: "{{ ansible_env.HOME }}/.zshrc"
+    line: '[ -r "$HOME/.config/shell/functions.sh" ] && source "$HOME/.config/shell/functions.sh"'
+    create: true
+
+
+
