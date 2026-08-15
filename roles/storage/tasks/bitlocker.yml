@@ -59,7 +59,7 @@
 
 - name: Deploy fix-winmount script to /usr/local/bin
   ansible.builtin.copy:
-    src: fix-winmount
+    src: my-fix-winmount
     dest: /usr/local/bin/my-fix-winmount
     owner: root
     group: root
