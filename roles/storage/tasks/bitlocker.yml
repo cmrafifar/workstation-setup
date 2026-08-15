@@ -60,15 +60,15 @@
 - name: Deploy fix-winmount script to /usr/local/bin
   ansible.builtin.copy:
     src: fix-winmount
-    dest: /usr/local/bin/fix-winmount
+    dest: /usr/local/bin/my-fix-winmount
     owner: root
     group: root
     mode: '0755'
 
 - name: Allow wheel group to run fix-winmount without password
   ansible.builtin.copy:
-    content: "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/fix-winmount\n"
-    dest: /etc/sudoers.d/fix-winmount
+    content: "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/my-fix-winmount\n"
+    dest: /etc/sudoers.d/my-fix-winmount
     owner: root
     group: root
     mode: '0440'
