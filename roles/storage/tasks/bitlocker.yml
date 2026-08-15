@@ -49,3 +49,27 @@
     fstype: ntfs3
     opts: "{{ bitlocker_mount_mode }},uid={{ bitlocker_uid }},gid={{ bitlocker_gid }},umask=0022,nofail,x-systemd.requires=systemd-cryptsetup@{{ bitlocker_mapper }}.service,x-systemd.after=systemd-cryptsetup@{{ bitlocker_mapper }}.service"
     state: mounted
+- name: Ensure /mnt/windows mount directory exists
+  ansible.builtin.file:
+    path: /mnt/windows
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Deploy fix-winmount script to /usr/local/bin
+  ansible.builtin.copy:
+    src: fix-winmount
+    dest: /usr/local/bin/fix-winmount
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Allow wheel group to run fix-winmount without password
+  ansible.builtin.copy:
+    content: "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/fix-winmount\n"
+    dest: /etc/sudoers.d/fix-winmount
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'

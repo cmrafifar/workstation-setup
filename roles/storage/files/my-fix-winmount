@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+mount_bitlocker() {
+    local mode=""
+    local static_dev=""
+    local mount_point=""
+    local target_dev=""
+    local mapper_name="bitlkwindows"
+
+    # Parse options and arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --search)
+                mode="search"
+                shift
+                ;;
+            --static=*)
+                mode="static"
+                static_dev="${1#*=}"
+                shift
+                ;;
+            -*)
+                echo "Error: Unknown option $1" >&2
+                return 1
+                ;;
+            *)
+                if [[ -z "$mount_point" ]]; then
+                    mount_point="$1"
+                    shift
+                else
+                    echo "Error: Unexpected extra argument '$1'" >&2
+                    return 1
+                fi
+                ;;
+        esac
+    done
+
+    # Validate required arguments
+    if [[ -z "$mount_point" ]]; then
+        echo "Error: Mount point argument is required." >&2
+        echo "Usage: fix-winmount [--search | --static=/dev/sdXn] <mount_point>" >&2
+        return 1
+    fi
+
+    if [[ -z "$mode" ]]; then
+        echo "Error: You must specify either --search or --static=/dev/sdXn" >&2
+        echo "Usage: fix-winmount [--search | --static=/dev/sdXn] <mount_point>" >&2
+        return 1
+    fi
+
+    # Determine the target device based on selected mode
+    if [[ "$mode" == "static" ]]; then
+        if [[ -z "$static_dev" || ! -b "$static_dev" ]]; then
+            echo "Error: Specified device '$static_dev' is not a valid block device." >&2
+            return 1
+        fi
+        target_dev="$static_dev"
+        echo "==> Using static device: $target_dev"
+    elif [[ "$mode" == "search" ]]; then
+        echo "==> Searching for BitLocker partition..."
+        target_dev=$(lsblk -no PATH,FSTYPE | awk '$2=="BitLocker" {print $1; exit}')
+        
+        if [[ -z "$target_dev" ]]; then
+            echo "Error: No partition with FSTYPE='BitLocker' was found." >&2
+            return 1
+        fi
+        echo "    Found BitLocker volume: $target_dev"
+    fi
+
+    # Tear down existing stale mappings and mounts
+    echo "==> Resetting stale mounts and crypt mappings..."
+    sudo umount "$mount_point" 2>/dev/null || true
+    sudo cryptsetup close "$mapper_name" 2>/dev/null || true
+
+    # Open BitLocker volume
+    echo "==> Unlocking $target_dev as $mapper_name..."
+    sudo cryptsetup open "$target_dev" "$mapper_name" --type bitlk
+
+    # Create mount point if missing
+    if [[ ! -d "$mount_point" ]]; then
+        echo "==> Creating mount point directory $mount_point..."
+        sudo mkdir -p "$mount_point"
+    fi
+
+    # Mount the volume
+    echo "==> Mounting to $mount_point..."
+    sudo mount "/dev/mapper/$mapper_name" "$mount_point"
+
+    echo "==> Success! Mounted $target_dev at $mount_point"
+}
+
+# Immediately invoke the function passing all script CLI options
+mount_bitlocker "$@"
