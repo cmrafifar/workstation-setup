@@ -2,9 +2,9 @@
 set -eo pipefail
 
 mount_bitlocker() {
-    local mode=""
-    local static_dev=""
-    local mount_point=""
+    local mode="search"
+    local static_dev="/dev/nvme0n1p3" # may change
+    local mount_point="/mnt/windows"
     local target_dev=""
     local mapper_name="bitlkwindows"
 
