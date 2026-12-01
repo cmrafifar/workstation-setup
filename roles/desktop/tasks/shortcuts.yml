@@ -36,6 +36,6 @@
   become: false
   ansible.builtin.command: >
     gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/
-    binding '<Control>grave'
+    binding F12
 
 
